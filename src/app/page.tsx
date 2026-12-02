@@ -19,14 +19,27 @@ import {
 
 type GroupBy = "continent" | "country" | "timezone";
 
-function SocialLinks({ ambassador, compact }: { ambassador: Ambassador; compact?: boolean }) {
-  const hasSocials = ambassador.github || ambassador.twitter || ambassador.linkedin || ambassador.website || ambassador.threads;
+function SocialLinks({
+  ambassador,
+  compact,
+}: {
+  ambassador: Ambassador;
+  compact?: boolean;
+}) {
+  const hasSocials =
+    ambassador.github ||
+    ambassador.twitter ||
+    ambassador.linkedin ||
+    ambassador.website ||
+    ambassador.threads;
   if (!hasSocials) return null;
 
   const iconSize = compact ? "w-3 h-3" : "w-3.5 h-3.5";
 
   return (
-    <div className={`flex items-center gap-1.5 ${compact ? "ml-[24px] mt-0.5" : "ml-[26px] mt-1"}`}>
+    <div
+      className={`flex items-center gap-1.5 ${compact ? "ml-[24px] mt-0.5" : "ml-[26px] mt-1"}`}
+    >
       {ambassador.github && (
         <a
           href={`https://github.com/${ambassador.github}`}
@@ -84,7 +97,13 @@ function SocialLinks({ ambassador, compact }: { ambassador: Ambassador; compact?
           className="text-muted-foreground/50 hover:text-foreground transition-colors"
           aria-label={`${ambassador.name}'s website`}
         >
-          <svg className={iconSize} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={1.5}>
+          <svg
+            className={iconSize}
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            strokeWidth={1.5}
+          >
             <circle cx="12" cy="12" r="10" />
             <path d="M2 12h20" />
             <path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z" />
@@ -113,7 +132,7 @@ function AmbassadorCard({
         compact ? "px-2.5 py-2" : "px-3 py-2.5"
       } ${
         isSelected
-          ? "border-emerald-500/50 bg-emerald-500/10"
+          ? "border-amber-500/60 bg-amber-500/10"
           : "border-border bg-card hover:border-ring hover:bg-accent"
       }`}
     >
@@ -123,17 +142,22 @@ function AmbassadorCard({
           style={{ width: compact ? 16 : 18, height: compact ? 11 : 13 }}
         />
         <p
-          className={`font-medium truncate ${compact ? "text-xs" : "text-sm"}`}
+          className={`font-medium truncate flex-1 ${compact ? "text-xs" : "text-sm"}`}
         >
           {ambassador.name}
         </p>
+        {ambassador.isRegionalLead && (
+          <span className="shrink-0 px-1.5 py-0.5 rounded bg-sky-500/15 text-sky-500 text-[9px] font-semibold uppercase tracking-wider">
+            Lead
+          </span>
+        )}
       </div>
       <p
         className={`text-muted-foreground truncate mt-0.5 ${
           compact ? "text-[10px] ml-[24px]" : "text-xs ml-[26px]"
         }`}
       >
-        {ambassador.city}
+        {ambassador.city}, {ambassador.country}
       </p>
       <SocialLinks ambassador={ambassador} compact={compact} />
     </button>
@@ -147,27 +171,44 @@ export default function Home() {
     "all"
   );
   const [activeCountry, setActiveCountry] = useState<string | "all">("all");
+  const [onlyLeads, setOnlyLeads] = useState(false);
+  const [searchQuery, setSearchQuery] = useState("");
   const [groupBy, setGroupBy] = useState<GroupBy>("continent");
   const [drawerOpen, setDrawerOpen] = useState(false);
 
   const filtered = useMemo(() => {
     let result = ambassadors;
+    if (onlyLeads) {
+      result = result.filter((a) => a.isRegionalLead);
+    }
     if (activeContinent !== "all") {
       result = result.filter((a) => a.continent === activeContinent);
     }
     if (activeCountry !== "all") {
       result = result.filter((a) => a.country === activeCountry);
     }
+    const q = searchQuery.trim().toLowerCase();
+    if (q) {
+      result = result.filter(
+        (a) =>
+          a.name.toLowerCase().includes(q) ||
+          a.city.toLowerCase().includes(q) ||
+          a.country.toLowerCase().includes(q) ||
+          (a.twitter && a.twitter.toLowerCase().includes(q)) ||
+          (a.github && a.github.toLowerCase().includes(q))
+      );
+    }
     return result;
-  }, [activeContinent, activeCountry]);
+  }, [activeContinent, activeCountry, onlyLeads, searchQuery]);
 
   const countries = useMemo(() => {
-    const base =
-      activeContinent !== "all"
-        ? ambassadors.filter((a) => a.continent === activeContinent)
-        : ambassadors;
+    let base = ambassadors;
+    if (onlyLeads) base = base.filter((a) => a.isRegionalLead);
+    if (activeContinent !== "all") {
+      base = base.filter((a) => a.continent === activeContinent);
+    }
     return [...new Set(base.map((a) => a.country))].sort();
-  }, [activeContinent]);
+  }, [activeContinent, onlyLeads]);
 
   const grouped = useMemo(() => {
     const map: Record<string, Ambassador[]> = {};
@@ -185,8 +226,11 @@ export default function Home() {
     if (groupBy === "timezone") {
       entries.sort(([a], [b]) => {
         const parse = (tz: string) => {
-          const m = tz.match(/UTC([+-]?\d+)?/);
-          return m && m[1] ? parseInt(m[1]) : 0;
+          const m = tz.match(/UTC([+-]?\d+)?(?::(\d+))?/);
+          if (!m) return 0;
+          const h = m[1] ? parseInt(m[1], 10) : 0;
+          const mins = m[2] ? parseInt(m[2], 10) / 60 : 0;
+          return h >= 0 ? h + mins : h - mins;
         };
         return parse(a) - parse(b);
       });
@@ -199,9 +243,15 @@ export default function Home() {
   const clearFilters = () => {
     setActiveContinent("all");
     setActiveCountry("all");
+    setOnlyLeads(false);
+    setSearchQuery("");
   };
 
-  const hasFilters = activeContinent !== "all" || activeCountry !== "all";
+  const hasFilters =
+    activeContinent !== "all" ||
+    activeCountry !== "all" ||
+    onlyLeads ||
+    searchQuery.trim().length > 0;
 
   const handleSelect = (a: Ambassador | null) => {
     setSelected(a);
@@ -212,7 +262,7 @@ export default function Home() {
     <main className="h-dvh flex flex-col overflow-hidden">
       <Header
         activePage="ambassadors"
-        stats={`${filtered.length}${hasFilters ? ` / ${stats.ambassadorsWithCity}` : ""} mapped / ${stats.countries} countries`}
+        stats={`${filtered.length}${hasFilters ? ` / ${stats.ambassadorsWithCity}` : ""} mapped / ${stats.countries} countries / ${stats.cities} cities`}
         view={view}
         onViewChange={setView}
         hasFilters={hasFilters}
@@ -233,17 +283,37 @@ export default function Home() {
             onClick={() => {
               setActiveContinent("all");
               setActiveCountry("all");
+              setOnlyLeads(false);
             }}
             className={`px-2 sm:px-2.5 py-1 rounded-md text-[11px] sm:text-xs font-medium transition-colors ${
-              activeContinent === "all"
+              activeContinent === "all" && !onlyLeads
                 ? "bg-accent-foreground/10 text-foreground"
                 : "text-muted-foreground hover:text-foreground hover:bg-secondary"
             }`}
           >
             All
           </button>
+          <button
+            onClick={() => {
+              setOnlyLeads((v) => !v);
+              setActiveCountry("all");
+            }}
+            className={`flex items-center gap-1 px-2 sm:px-2.5 py-1 rounded-md text-[11px] sm:text-xs font-medium transition-colors whitespace-nowrap ${
+              onlyLeads
+                ? "bg-sky-500/15 text-sky-500"
+                : "text-muted-foreground hover:text-foreground hover:bg-secondary"
+            }`}
+          >
+            <span className="w-1.5 h-1.5 rounded-full bg-sky-500" />
+            Leads{" "}
+            <span className="text-muted-foreground/60">
+              {stats.regionalLeads}
+            </span>
+          </button>
           {continents.map((c) => {
-            const count = ambassadors.filter((a) => a.continent === c).length;
+            const count = ambassadors.filter(
+              (a) => a.continent === c && (!onlyLeads || a.isRegionalLead)
+            ).length;
             return (
               <button
                 key={c}
@@ -278,12 +348,11 @@ export default function Home() {
           }}
         >
           {countries.map((c) => {
-            const count = (
-              activeContinent !== "all"
-                ? ambassadors.filter(
-                    (a) => a.continent === activeContinent && a.country === c
-                  )
-                : ambassadors.filter((a) => a.country === c)
+            const count = ambassadors.filter(
+              (a) =>
+                a.country === c &&
+                (activeContinent === "all" || a.continent === activeContinent) &&
+                (!onlyLeads || a.isRegionalLead)
             ).length;
             return (
               <button
@@ -319,11 +388,32 @@ export default function Home() {
             />
           </div>
 
-          <aside className="w-72 border-l border-border overflow-y-auto shrink-0 hidden lg:flex flex-col">
-            <div className="p-3 space-y-1 flex-1">
+          <aside className="w-76 border-l border-border overflow-hidden shrink-0 hidden lg:flex flex-col">
+            <div className="p-2.5 border-b border-border shrink-0">
+              <div className="relative">
+                <input
+                  type="text"
+                  value={searchQuery}
+                  onChange={(e) => setSearchQuery(e.target.value)}
+                  placeholder="Search name, city, handle..."
+                  className="w-full h-8 rounded-md border border-input bg-background px-2.5 pr-7 text-xs placeholder:text-muted-foreground/60 focus:outline-none focus:ring-1 focus:ring-ring"
+                />
+                {searchQuery && (
+                  <button
+                    type="button"
+                    onClick={() => setSearchQuery("")}
+                    className="absolute right-2 top-1/2 -translate-y-1/2 text-muted-foreground hover:text-foreground text-xs"
+                    aria-label="Clear search"
+                  >
+                    ×
+                  </button>
+                )}
+              </div>
+            </div>
+            <div className="p-2.5 space-y-1 flex-1 overflow-y-auto">
               {filtered.map((a) => (
                 <AmbassadorCard
-                  key={a.name}
+                  key={`${a.name}-${a.city}`}
                   ambassador={a}
                   isSelected={selected?.name === a.name}
                   onClick={() =>
@@ -331,16 +421,21 @@ export default function Home() {
                   }
                 />
               ))}
+              {filtered.length === 0 && (
+                <p className="text-xs text-muted-foreground text-center py-8">
+                  No ambassadors match this filter.
+                </p>
+              )}
             </div>
           </aside>
 
-          <div className="lg:hidden absolute bottom-4 left-0 right-0 flex justify-center z-30">
+          <div className="lg:hidden absolute bottom-3 left-0 right-0 flex justify-center z-30">
             <Drawer open={drawerOpen} onOpenChange={setDrawerOpen}>
               <DrawerTrigger asChild>
-                <button className="px-4 py-2 bg-popover/90 backdrop-blur-md border border-border rounded-full text-xs font-medium text-foreground shadow-lg active:scale-95 transition-transform">
+                <button className="px-4 py-1.5 bg-popover/90 backdrop-blur-md border border-border rounded-full text-xs font-medium text-foreground shadow-lg active:scale-95 transition-transform">
                   {filtered.length} ambassadors
                   {selected && (
-                    <span className="ml-1.5 text-emerald-500">
+                    <span className="ml-1.5 text-amber-500">
                       {selected.name.split(" ")[0]}
                     </span>
                   )}
@@ -357,6 +452,15 @@ export default function Home() {
                       </span>
                     )}
                   </DrawerTitle>
+                  <div className="pt-2">
+                    <input
+                      type="text"
+                      value={searchQuery}
+                      onChange={(e) => setSearchQuery(e.target.value)}
+                      placeholder="Search name, city, handle..."
+                      className="w-full h-8 rounded-md border border-input bg-background px-2.5 text-xs placeholder:text-muted-foreground/60 focus:outline-none focus:ring-1 focus:ring-ring"
+                    />
+                  </div>
                 </DrawerHeader>
                 <div
                   className="overflow-y-auto px-4 pb-[env(safe-area-inset-bottom,24px)] space-y-1.5"
@@ -369,7 +473,7 @@ export default function Home() {
                 >
                   {filtered.map((a) => (
                     <AmbassadorCard
-                      key={a.name}
+                      key={`${a.name}-${a.city}`}
                       ambassador={a}
                       isSelected={selected?.name === a.name}
                       compact
@@ -385,23 +489,32 @@ export default function Home() {
         </div>
       ) : (
         <div className="flex-1 overflow-y-auto">
-          <div className="px-3 sm:px-6 py-2 sm:py-3 flex items-center gap-2 border-b border-border sticky top-0 bg-background/80 backdrop-blur-sm z-10">
-            <span className="text-[10px] sm:text-xs text-muted-foreground">
-              Group by
-            </span>
-            {(["continent", "country", "timezone"] as GroupBy[]).map((g) => (
-              <button
-                key={g}
-                onClick={() => setGroupBy(g)}
-                className={`px-2 sm:px-2.5 py-1 rounded-md text-[11px] sm:text-xs font-medium transition-colors capitalize ${
-                  groupBy === g
-                    ? "bg-accent-foreground/10 text-foreground"
-                    : "text-muted-foreground hover:text-foreground hover:bg-secondary"
-                }`}
-              >
-                {g}
-              </button>
-            ))}
+          <div className="px-3 sm:px-6 py-2 sm:py-3 flex flex-wrap items-center justify-between gap-2 border-b border-border sticky top-0 bg-background/80 backdrop-blur-sm z-10">
+            <div className="flex items-center gap-2">
+              <span className="text-[10px] sm:text-xs text-muted-foreground">
+                Group by
+              </span>
+              {(["continent", "country", "timezone"] as GroupBy[]).map((g) => (
+                <button
+                  key={g}
+                  onClick={() => setGroupBy(g)}
+                  className={`px-2 sm:px-2.5 py-1 rounded-md text-[11px] sm:text-xs font-medium transition-colors capitalize ${
+                    groupBy === g
+                      ? "bg-accent-foreground/10 text-foreground"
+                      : "text-muted-foreground hover:text-foreground hover:bg-secondary"
+                  }`}
+                >
+                  {g}
+                </button>
+              ))}
+            </div>
+            <input
+              type="text"
+              value={searchQuery}
+              onChange={(e) => setSearchQuery(e.target.value)}
+              placeholder="Search name, city..."
+              className="w-48 sm:w-64 h-7 rounded-md border border-input bg-background px-2.5 text-xs placeholder:text-muted-foreground/60 focus:outline-none focus:ring-1 focus:ring-ring"
+            />
           </div>
 
           <div className="max-w-6xl mx-auto p-3 sm:p-6 space-y-4 sm:space-y-6">
@@ -429,7 +542,7 @@ export default function Home() {
                 <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 gap-1.5 sm:gap-2">
                   {members.map((a) => (
                     <AmbassadorCard
-                      key={a.name}
+                      key={`${a.name}-${a.city}`}
                       ambassador={a}
                       isSelected={selected?.name === a.name}
                       compact

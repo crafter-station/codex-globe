@@ -14,9 +14,9 @@ const geistMono = Geist_Mono({
   subsets: ["latin"],
 });
 
-const title = "Codex Ambassadors Globe | OpenAI Community Map";
+const title = "ChatGPT Codex Ambassadors Globe | OpenAI Community Map";
 const description =
-  "Interactive 3D globe mapping 104+ OpenAI Codex Ambassadors across 22+ countries. Explore the global developer community by continent, country, or timezone.";
+  "Interactive 3D globe and flat map of 220 ChatGPT Codex Ambassadors across 63 countries and 146 cities. Explore the global OpenAI builder community by region, country, or timezone.";
 const url = "https://codex-globe.vercel.app";
 
 export const metadata: Metadata = {
@@ -24,6 +24,7 @@ export const metadata: Metadata = {
   title,
   description,
   keywords: [
+    "chatgpt",
     "codex",
     "openai",
     "ambassadors",
@@ -32,18 +33,18 @@ export const metadata: Metadata = {
     "interactive map",
   ],
   openGraph: {
-    title: "Codex Ambassadors Globe",
-    description: "104+ Codex Ambassadors mapped across 22+ countries",
+    title: "ChatGPT Codex Ambassadors Globe",
+    description: "220 Codex Ambassadors mapped across 63 countries and 146 cities",
     url,
-    siteName: "Codex Globe",
+    siteName: "ChatGPT Codex Globe",
     type: "website",
-    images: [{ url: "/og.png", width: 1200, height: 630, alt: "Codex Ambassadors Globe - interactive 3D map" }],
+    images: [{ url: "/og.png", width: 1200, height: 630, alt: "ChatGPT Codex Ambassadors Globe - interactive 3D globe and flat map" }],
   },
   twitter: {
     card: "summary_large_image",
-    title: "Codex Ambassadors Globe",
-    description: "104+ Codex Ambassadors mapped across 22+ countries",
-    images: [{ url: "/og-twitter.png", alt: "Codex Ambassadors Globe" }],
+    title: "ChatGPT Codex Ambassadors Globe",
+    description: "220 Codex Ambassadors mapped across 63 countries and 146 cities",
+    images: [{ url: "/og-twitter.png", alt: "ChatGPT Codex Ambassadors Globe" }],
   },
   alternates: {
     canonical: url,

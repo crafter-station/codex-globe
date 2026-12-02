@@ -2,9 +2,8 @@
 
 import { useEffect, useState } from "react";
 import Link from "next/link";
-import { CodexLogo } from "./logos/codex";
+import { ChatGPTCodexLogo } from "./logos/openai";
 import { ThemeToggle } from "./theme-toggle";
-import { useTheme } from "./theme-provider";
 
 interface HeaderProps {
   activePage: "ambassadors" | "events";
@@ -25,7 +24,6 @@ function StarIcon() {
 
 export function Header({ activePage, stats, view, onViewChange, hasFilters, onClearFilters }: HeaderProps) {
   const [stars, setStars] = useState<number | null>(null);
-  const { resolved } = useTheme();
 
   useEffect(() => {
     fetch("https://api.github.com/repos/crafter-station/codex-globe")
@@ -37,12 +35,8 @@ export function Header({ activePage, stats, view, onViewChange, hasFilters, onCl
   return (
     <header className="flex items-center justify-between px-3 sm:px-5 py-2.5 shrink-0 border-b border-border">
       <div className="flex items-center gap-3 sm:gap-4">
-        <Link href="/" className="flex items-center gap-1.5 shrink-0">
-          <CodexLogo
-            variant="logo-color"
-            mode={resolved}
-            className="h-5 sm:h-6 w-auto"
-          />
+        <Link href="/" className="flex items-center shrink-0">
+          <ChatGPTCodexLogo />
         </Link>
 
         <nav className="flex items-center bg-secondary rounded-lg p-0.5">

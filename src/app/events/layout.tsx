@@ -3,22 +3,22 @@ import type { Metadata } from "next";
 const url = "https://codex-globe.vercel.app/events";
 
 export const metadata: Metadata = {
-  title: "Codex Events Globe | OpenAI Community Meetups & Hackathons",
+  title: "ChatGPT Codex Events Globe | Live Community Meetups & Hackathons",
   description:
-    "Interactive 3D globe mapping 19 OpenAI Codex community events across 17 countries. Meetups and hackathons from April to May 2026.",
+    "Interactive 3D globe and flat map of ChatGPT Codex community meetups and hackathons worldwide, synced daily from luma.com/codex-community.",
   openGraph: {
-    title: "Codex Events Globe",
+    title: "ChatGPT Codex Events Globe",
     description:
-      "19 Codex community events mapped across 17 countries — meetups & hackathons",
+      "Live global map of ChatGPT Codex community meetups & hackathons, synced daily from Luma.",
     url,
-    siteName: "Codex Globe",
+    siteName: "ChatGPT Codex Globe",
     type: "website",
   },
   twitter: {
     card: "summary_large_image",
-    title: "Codex Events Globe",
+    title: "ChatGPT Codex Events Globe",
     description:
-      "19 Codex community events mapped across 17 countries — meetups & hackathons",
+      "Live global map of ChatGPT Codex community meetups & hackathons, synced daily from Luma.",
   },
   alternates: {
     canonical: url,

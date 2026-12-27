@@ -13,7 +13,9 @@ export interface EventCityCluster {
   hasHackathon: boolean;
 }
 
-export function getEventCityKey(e: Pick<CodexEvent, "city" | "country">): string {
+export function getEventCityKey(
+  e: Pick<CodexEvent, "city" | "country">,
+): string {
   return `${e.city}|${e.country}`;
 }
 

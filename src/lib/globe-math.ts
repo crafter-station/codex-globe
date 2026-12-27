@@ -33,7 +33,7 @@ export function projectLocation(
   width: number,
   height: number,
   scaleOpt = 1,
-  markerElevation = MARKER_ELEVATION
+  markerElevation = MARKER_ELEVATION,
 ): { x: number; y: number; visible: boolean } {
   const pos3D = latLonTo3D(lat, lng);
   const r = GLOBE_R + markerElevation;
@@ -79,7 +79,7 @@ export function projectLocation(
 
 export function angularDistance(
   a: { lat: number; lng: number },
-  b: { lat: number; lng: number }
+  b: { lat: number; lng: number },
 ): number {
   const [ax, ay, az] = latLonTo3D(a.lat, a.lng);
   const [bx, by, bz] = latLonTo3D(b.lat, b.lng);
@@ -151,7 +151,7 @@ export function buildIdleArcs(clusters: CityCluster[]): StaticArcSpec[] {
 
 export function buildSelectionArcs(
   selectedCluster: CityCluster,
-  allClusters: CityCluster[]
+  allClusters: CityCluster[],
 ): StaticArcSpec[] {
   const arcs: StaticArcSpec[] = [];
   const seen = new Set<string>([selectedCluster.id]);
@@ -161,12 +161,12 @@ export function buildSelectionArcs(
       .filter(
         (c) =>
           c.id !== selectedCluster.id &&
-          c.continent === selectedCluster.continent
+          c.continent === selectedCluster.continent,
       )
       .sort(
         (a, b) =>
           angularDistance(selectedCluster, a) -
-          angularDistance(selectedCluster, b)
+          angularDistance(selectedCluster, b),
       )
       .slice(0, 14);
 
@@ -184,7 +184,7 @@ export function buildSelectionArcs(
       .sort(
         (a, b) =>
           angularDistance(selectedCluster, a) -
-          angularDistance(selectedCluster, b)
+          angularDistance(selectedCluster, b),
       )
       .slice(0, 3);
 
@@ -201,7 +201,7 @@ export function buildSelectionArcs(
       .sort(
         (a, b) =>
           angularDistance(selectedCluster, a) -
-          angularDistance(selectedCluster, b)
+          angularDistance(selectedCluster, b),
       );
     const targetLeads =
       continentLeads.length > 0
@@ -210,7 +210,7 @@ export function buildSelectionArcs(
             .sort(
               (a, b) =>
                 angularDistance(selectedCluster, a) -
-                angularDistance(selectedCluster, b)
+                angularDistance(selectedCluster, b),
             )
             .slice(0, 2);
 
@@ -230,7 +230,7 @@ export function buildSelectionArcs(
         (c) =>
           !seen.has(c.id) &&
           (c.country === selectedCluster.country ||
-            c.continent === selectedCluster.continent)
+            c.continent === selectedCluster.continent),
       )
       .sort((a, b) => {
         const sameA = a.country === selectedCluster.country ? 0 : 1;

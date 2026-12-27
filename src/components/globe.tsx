@@ -76,17 +76,17 @@ export function Globe({
 
   const clusters = useMemo(
     () => groupAmbassadorsByCity(ambassadors),
-    [ambassadors]
+    [ambassadors],
   );
   const clusterById = useMemo(
     () => new Map(clusters.map((c) => [c.id, c])),
-    [clusters]
+    [clusters],
   );
 
   const selectedCityId = selected ? getCityKey(selected) : null;
   const activeClusterId = hoveredClusterId ?? selectedCityId;
   const activeCluster = activeClusterId
-    ? clusterById.get(activeClusterId) ?? null
+    ? (clusterById.get(activeClusterId) ?? null)
     : null;
 
   const phiRef = useRef(locationToAngles(18, -35)[0]);
@@ -106,9 +106,9 @@ export function Globe({
   const hoveredPopoverRef = useRef(false);
   const focusRef = useRef<[number, number] | null>(null);
   const sizeRef = useRef({ width: 0, height: 0 });
-  const projectedRef = useRef<
-    { cluster: CityCluster; x: number; y: number }[]
-  >([]);
+  const projectedRef = useRef<{ cluster: CityCluster; x: number; y: number }[]>(
+    [],
+  );
 
   const clustersRef = useRef(clusters);
   clustersRef.current = clusters;
@@ -267,7 +267,7 @@ export function Globe({
       const curPhi = phiRef.current + dragOffsetRef.current.phi;
       const curTheta = Math.max(
         -Math.PI / 2.2,
-        Math.min(Math.PI / 2.2, thetaRef.current + dragOffsetRef.current.theta)
+        Math.min(Math.PI / 2.2, thetaRef.current + dragOffsetRef.current.theta),
       );
 
       const selCityId = sel ? getCityKey(sel) : null;
@@ -356,7 +356,7 @@ export function Globe({
           width,
           height,
           dynamicScale,
-          MARKER_ELEVATION
+          MARKER_ELEVATION,
         );
         if (p.visible) {
           projected.push({ cluster, x: p.x, y: p.y });
@@ -375,7 +375,7 @@ export function Globe({
           const pad = 12;
           const clampedX = Math.max(
             pad + popW / 2,
-            Math.min(width - pad - popW / 2, popoverClusterPos.x)
+            Math.min(width - pad - popW / 2, popoverClusterPos.x),
           );
           const placeBelow = popoverClusterPos.y - popH - 18 < pad;
           const clampedY = placeBelow
@@ -404,7 +404,11 @@ export function Globe({
       resizeObserver.disconnect();
       globe.destroy();
       const parent = canvas.parentElement;
-      if (parent && parent.dataset.cobeHost !== "true" && parent.parentElement?.dataset.cobeHost === "true") {
+      if (
+        parent &&
+        parent.dataset.cobeHost !== "true" &&
+        parent.parentElement?.dataset.cobeHost === "true"
+      ) {
         parent.parentElement.appendChild(canvas);
         parent.remove();
       }
@@ -413,7 +417,7 @@ export function Globe({
 
   const findNearestCluster = (
     clientX: number,
-    clientY: number
+    clientY: number,
   ): CityCluster | null => {
     const stage = stageRef.current;
     if (!stage) return null;
@@ -473,7 +477,7 @@ export function Globe({
     phiRef.current += dragOffsetRef.current.phi;
     thetaRef.current = Math.max(
       -Math.PI / 2.2,
-      Math.min(Math.PI / 2.2, thetaRef.current + dragOffsetRef.current.theta)
+      Math.min(Math.PI / 2.2, thetaRef.current + dragOffsetRef.current.theta),
     );
     dragOffsetRef.current = { phi: 0, theta: 0 };
     pointerStartRef.current = null;

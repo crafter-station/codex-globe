@@ -34,17 +34,28 @@ export const metadata: Metadata = {
   ],
   openGraph: {
     title: "ChatGPT Codex Ambassadors Globe",
-    description: "220 Codex Ambassadors mapped across 63 countries and 146 cities",
+    description:
+      "220 Codex Ambassadors mapped across 63 countries and 146 cities",
     url,
     siteName: "ChatGPT Codex Globe",
     type: "website",
-    images: [{ url: "/og.png", width: 1200, height: 630, alt: "ChatGPT Codex Ambassadors Globe - interactive 3D globe and flat map" }],
+    images: [
+      {
+        url: "/og.png",
+        width: 1200,
+        height: 630,
+        alt: "ChatGPT Codex Ambassadors Globe - interactive 3D globe and flat map",
+      },
+    ],
   },
   twitter: {
     card: "summary_large_image",
     title: "ChatGPT Codex Ambassadors Globe",
-    description: "220 Codex Ambassadors mapped across 63 countries and 146 cities",
-    images: [{ url: "/og-twitter.png", alt: "ChatGPT Codex Ambassadors Globe" }],
+    description:
+      "220 Codex Ambassadors mapped across 63 countries and 146 cities",
+    images: [
+      { url: "/og-twitter.png", alt: "ChatGPT Codex Ambassadors Globe" },
+    ],
   },
   alternates: {
     canonical: url,
@@ -79,10 +90,10 @@ export default function RootLayout({
           }}
         />
       </head>
-      <body className={`min-h-full flex flex-col bg-background text-foreground ${geistSans.className}`}>
-        <ThemeProvider>
-          {children}
-        </ThemeProvider>
+      <body
+        className={`min-h-full flex flex-col bg-background text-foreground ${geistSans.className}`}
+      >
+        <ThemeProvider>{children}</ThemeProvider>
         <Analytics />
       </body>
     </html>

@@ -69,7 +69,7 @@ interface EventArcSpec {
 
 function buildChronologicalArcs(events: CodexEvent[]): EventArcSpec[] {
   const ordered = [...events].sort((a, b) =>
-    (a.startIso ?? "").localeCompare(b.startIso ?? "")
+    (a.startIso ?? "").localeCompare(b.startIso ?? ""),
   );
   const legs: EventArcSpec[] = [];
   let prev: CodexEvent | null = null;
@@ -89,7 +89,7 @@ function buildChronologicalArcs(events: CodexEvent[]): EventArcSpec[] {
 
 function buildEventSelectionArcs(
   selected: CodexEvent,
-  clusters: EventCityCluster[]
+  clusters: EventCityCluster[],
 ): EventArcSpec[] {
   const selKey = getEventCityKey(selected);
   const peers = clusters
@@ -121,13 +121,13 @@ export function EventsGlobe({ events, selected, onSelect }: EventsGlobeProps) {
   const clusters = useMemo(() => groupEventsByCity(events), [events]);
   const clusterById = useMemo(
     () => new Map(clusters.map((c) => [c.id, c])),
-    [clusters]
+    [clusters],
   );
 
   const selectedCityId = selected ? getEventCityKey(selected) : null;
   const activeClusterId = hoveredClusterId ?? selectedCityId;
   const activeCluster = activeClusterId
-    ? clusterById.get(activeClusterId) ?? null
+    ? (clusterById.get(activeClusterId) ?? null)
     : null;
 
   const phiRef = useRef(locationToAngles(22, 15)[0]);
@@ -305,7 +305,7 @@ export function EventsGlobe({ events, selected, onSelect }: EventsGlobeProps) {
       const curPhi = phiRef.current + dragOffsetRef.current.phi;
       const curTheta = Math.max(
         -Math.PI / 2.2,
-        Math.min(Math.PI / 2.2, thetaRef.current + dragOffsetRef.current.theta)
+        Math.min(Math.PI / 2.2, thetaRef.current + dragOffsetRef.current.theta),
       );
 
       const selCityId = sel ? getEventCityKey(sel) : null;
@@ -313,8 +313,7 @@ export function EventsGlobe({ events, selected, onSelect }: EventsGlobeProps) {
 
       const markers: Marker[] = activeClusters.map((cluster) => {
         const isSel = cluster.id === selCityId;
-        const baseSize =
-          0.026 + Math.min(cluster.events.length - 1, 6) * 0.005;
+        const baseSize = 0.026 + Math.min(cluster.events.length - 1, 6) * 0.005;
         return {
           location: [cluster.lat, cluster.lng],
           size: isSel ? 0.06 : baseSize,
@@ -395,7 +394,7 @@ export function EventsGlobe({ events, selected, onSelect }: EventsGlobeProps) {
           width,
           height,
           dynamicScale,
-          MARKER_ELEVATION
+          MARKER_ELEVATION,
         );
         if (p.visible) {
           projected.push({ cluster, x: p.x, y: p.y });
@@ -414,7 +413,7 @@ export function EventsGlobe({ events, selected, onSelect }: EventsGlobeProps) {
           const pad = 12;
           const clampedX = Math.max(
             pad + popW / 2,
-            Math.min(width - pad - popW / 2, popoverClusterPos.x)
+            Math.min(width - pad - popW / 2, popoverClusterPos.x),
           );
           const placeBelow = popoverClusterPos.y - popH - 18 < pad;
           const clampedY = placeBelow
@@ -456,7 +455,7 @@ export function EventsGlobe({ events, selected, onSelect }: EventsGlobeProps) {
 
   const findNearestCluster = (
     clientX: number,
-    clientY: number
+    clientY: number,
   ): EventCityCluster | null => {
     const stage = stageRef.current;
     if (!stage) return null;
@@ -516,7 +515,7 @@ export function EventsGlobe({ events, selected, onSelect }: EventsGlobeProps) {
     phiRef.current += dragOffsetRef.current.phi;
     thetaRef.current = Math.max(
       -Math.PI / 2.2,
-      Math.min(Math.PI / 2.2, thetaRef.current + dragOffsetRef.current.theta)
+      Math.min(Math.PI / 2.2, thetaRef.current + dragOffsetRef.current.theta),
     );
     dragOffsetRef.current = { phi: 0, theta: 0 };
     pointerStartRef.current = null;

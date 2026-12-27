@@ -30,7 +30,7 @@ function projectOrthographic(
   cy: number,
   r: number,
   centerLat = 18,
-  centerLng = -22
+  centerLng = -22,
 ) {
   const latR = (lat * Math.PI) / 180;
   const lngR = (lng * Math.PI) / 180;
@@ -61,7 +61,7 @@ function ogGlobeLayer(cx: number, cy: number, r: number): string {
       if (p.z > 0) pts.push(`${p.x.toFixed(1)},${p.y.toFixed(1)}`);
       else if (pts.length > 1) {
         graticules.push(
-          `<polyline points="${pts.join(" ")}" fill="none" stroke="${PERIWINKLE}" stroke-opacity="0.13" stroke-width="1"/>`
+          `<polyline points="${pts.join(" ")}" fill="none" stroke="${PERIWINKLE}" stroke-opacity="0.13" stroke-width="1"/>`,
         );
         pts.length = 0;
       } else {
@@ -70,7 +70,7 @@ function ogGlobeLayer(cx: number, cy: number, r: number): string {
     }
     if (pts.length > 1) {
       graticules.push(
-        `<polyline points="${pts.join(" ")}" fill="none" stroke="${PERIWINKLE}" stroke-opacity="0.13" stroke-width="1"/>`
+        `<polyline points="${pts.join(" ")}" fill="none" stroke="${PERIWINKLE}" stroke-opacity="0.13" stroke-width="1"/>`,
       );
     }
   }
@@ -82,7 +82,7 @@ function ogGlobeLayer(cx: number, cy: number, r: number): string {
       if (p.z > 0) pts.push(`${p.x.toFixed(1)},${p.y.toFixed(1)}`);
       else if (pts.length > 1) {
         graticules.push(
-          `<polyline points="${pts.join(" ")}" fill="none" stroke="${PERIWINKLE}" stroke-opacity="0.12" stroke-width="1"/>`
+          `<polyline points="${pts.join(" ")}" fill="none" stroke="${PERIWINKLE}" stroke-opacity="0.12" stroke-width="1"/>`,
         );
         pts.length = 0;
       } else {
@@ -91,7 +91,7 @@ function ogGlobeLayer(cx: number, cy: number, r: number): string {
     }
     if (pts.length > 1) {
       graticules.push(
-        `<polyline points="${pts.join(" ")}" fill="none" stroke="${PERIWINKLE}" stroke-opacity="0.12" stroke-width="1"/>`
+        `<polyline points="${pts.join(" ")}" fill="none" stroke="${PERIWINKLE}" stroke-opacity="0.12" stroke-width="1"/>`,
       );
     }
   }

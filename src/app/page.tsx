@@ -168,7 +168,7 @@ export default function Home() {
   const [view, setView] = useState<"globe" | "grid">("globe");
   const [selected, setSelected] = useState<Ambassador | null>(null);
   const [activeContinent, setActiveContinent] = useState<Continent | "all">(
-    "all"
+    "all",
   );
   const [activeCountry, setActiveCountry] = useState<string | "all">("all");
   const [onlyLeads, setOnlyLeads] = useState(false);
@@ -195,7 +195,7 @@ export default function Home() {
           a.city.toLowerCase().includes(q) ||
           a.country.toLowerCase().includes(q) ||
           (a.twitter && a.twitter.toLowerCase().includes(q)) ||
-          (a.github && a.github.toLowerCase().includes(q))
+          (a.github && a.github.toLowerCase().includes(q)),
       );
     }
     return result;
@@ -312,7 +312,7 @@ export default function Home() {
           </button>
           {continents.map((c) => {
             const count = ambassadors.filter(
-              (a) => a.continent === c && (!onlyLeads || a.isRegionalLead)
+              (a) => a.continent === c && (!onlyLeads || a.isRegionalLead),
             ).length;
             return (
               <button
@@ -351,8 +351,9 @@ export default function Home() {
             const count = ambassadors.filter(
               (a) =>
                 a.country === c &&
-                (activeContinent === "all" || a.continent === activeContinent) &&
-                (!onlyLeads || a.isRegionalLead)
+                (activeContinent === "all" ||
+                  a.continent === activeContinent) &&
+                (!onlyLeads || a.isRegionalLead),
             ).length;
             return (
               <button
@@ -370,8 +371,7 @@ export default function Home() {
                   className={`fi fi-${c.toLowerCase()} fis rounded-sm`}
                   style={{ width: 14, height: 10 }}
                 />
-                {c}{" "}
-                <span className="text-muted-foreground/50">{count}</span>
+                {c} <span className="text-muted-foreground/50">{count}</span>
               </button>
             );
           })}

@@ -15,8 +15,7 @@ import {
   DrawerTrigger,
 } from "@/components/ui/drawer";
 
-const LUMA_CALENDAR_URL =
-  "https://luma.com/codex-community?utm_source=oaidevs";
+const LUMA_CALENDAR_URL = "https://luma.com/codex-community?utm_source=oaidevs";
 
 function EventCard({
   event,
@@ -122,7 +121,7 @@ export function EventsClient({ upcoming, past, source }: EventsClientProps) {
   const [view, setView] = useState<"globe" | "grid">("globe");
   const [selected, setSelected] = useState<CodexEvent | null>(null);
   const [activeContinent, setActiveContinent] = useState<Continent | "all">(
-    "all"
+    "all",
   );
   const [activeType, setActiveType] = useState<EventType | "all">("all");
   const [searchQuery, setSearchQuery] = useState("");
@@ -131,7 +130,7 @@ export function EventsClient({ upcoming, past, source }: EventsClientProps) {
   const periodEvents = period === "upcoming" ? upcoming : past;
   const periodStats = useMemo(
     () => computeEventStats(periodEvents),
-    [periodEvents]
+    [periodEvents],
   );
 
   const filtered = useMemo(() => {
@@ -149,7 +148,7 @@ export function EventsClient({ upcoming, past, source }: EventsClientProps) {
           e.name.toLowerCase().includes(q) ||
           e.city.toLowerCase().includes(q) ||
           e.country.toLowerCase().includes(q) ||
-          e.organizer.toLowerCase().includes(q)
+          e.organizer.toLowerCase().includes(q),
       );
     }
     return result;
@@ -396,7 +395,8 @@ export function EventsClient({ upcoming, past, source }: EventsClientProps) {
               <DrawerContent className="max-h-[85dvh]">
                 <DrawerHeader className="pb-2">
                   <DrawerTitle className="text-sm font-semibold">
-                    {filtered.length} {period === "upcoming" ? "Upcoming" : "Past"} Events
+                    {filtered.length}{" "}
+                    {period === "upcoming" ? "Upcoming" : "Past"} Events
                   </DrawerTitle>
                   <div className="pt-2">
                     <input

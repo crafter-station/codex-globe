@@ -5,7 +5,11 @@
   "scripts": {
     "dev": "next dev",
     "build": "next build",
-    "start": "next start"
+    "start": "next start",
+    "lint": "bun lint",
+    "format": "bun fmt --ignore-pattern 'src/data' --ignore-pattern 'src/lib/geo-cities.ts' --ignore-pattern '**/*.md'",
+    "format:check": "bun fmt --ignore-pattern 'src/data' --ignore-pattern 'src/lib/geo-cities.ts' --ignore-pattern '**/*.md' --check",
+    "typecheck": "bun check"
   },
   "dependencies": {
     "@base-ui/react": "^1.3.0",

@@ -43,7 +43,9 @@ function formatShortDate(date: Date, referenceYear: number): string {
   });
   const day = date.getUTCDate();
   const year = date.getUTCFullYear();
-  return year !== referenceYear ? `${month} ${day}, ${year}` : `${month} ${day}`;
+  return year !== referenceYear
+    ? `${month} ${day}, ${year}`
+    : `${month} ${day}`;
 }
 
 function classifyEventType(summary: string): EventType {
@@ -68,12 +70,12 @@ function extractFallbackCityName(summary: string, location: string): string {
 
 export function parseLumaIcs(
   icsText: string,
-  now = new Date()
+  now = new Date(),
 ): { upcoming: CodexEvent[]; past: CodexEvent[] } {
   const unfolded = icsText.replace(/\r\n[ \t]/g, "").replace(/\n[ \t]/g, "");
   const blocks = unfolded.split("BEGIN:VEVENT").slice(1);
   const startOfTodayUtc = new Date(
-    Date.UTC(now.getUTCFullYear(), now.getUTCMonth(), now.getUTCDate())
+    Date.UTC(now.getUTCFullYear(), now.getUTCMonth(), now.getUTCDate()),
   );
   const currentYear = now.getUTCFullYear();
 
@@ -93,7 +95,9 @@ export function parseLumaIcs(
     const orgMatch =
       block.match(/^ORGANIZER;CN="([^"]+)":/m) ||
       block.match(/^ORGANIZER;CN=([^:;]+):/m);
-    const organizer = orgMatch ? unescapeIcs(orgMatch[1]).trim() : "Codex Community";
+    const organizer = orgMatch
+      ? unescapeIcs(orgMatch[1]).trim()
+      : "Codex Community";
 
     const location = unescapeIcs(get("LOCATION")).trim();
     const desc = unescapeIcs(get("DESCRIPTION"));
